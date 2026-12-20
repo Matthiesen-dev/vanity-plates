@@ -37,4 +37,8 @@ public final class VPConfig {
         availablePlatesCache = entries;
         return entries;
     }
+
+    public static void clearAvailablePlatesCache() {
+        availablePlatesCache.clear();
+    }
 }

@@ -5,6 +5,7 @@ import com.mojang.brigadier.context.CommandContext;
 import dev.matthiesen.matthiesen_core.common.api.command.CoreCommand;
 import dev.matthiesen.matthiesen_core.common.api.server_menu.ServerUIManager;
 import dev.matthiesen.vanity_plates.common.VanityPlates;
+import dev.matthiesen.vanity_plates.common.config.VPConfig;
 import dev.matthiesen.vanity_plates.common.ui.PlateMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
@@ -25,6 +26,11 @@ public final class VanityCommand implements CoreCommand {
             dispatcher.register(
                     Commands.literal(alias)
                             .executes(this::action)
+                            .then(
+                                    Commands.literal("reload")
+                                            .requires(src -> src.hasPermission(4))
+                                            .executes(this::reloadAction)
+                            )
             );
         }
     }
@@ -42,6 +48,12 @@ public final class VanityCommand implements CoreCommand {
             );
             VanityPlates.INSTANCE.createErrorLog("Failed to open vanity plates menu for player: " + context.getSource().getTextName(), e);
         }
+        return 1;
+    }
+
+    public int reloadAction(CommandContext<CommandSourceStack> context) {
+        VPConfig.clearAvailablePlatesCache();
+        context.getSource().sendSystemMessage(Component.literal("Vanity plates cache cleared."));
         return 1;
     }
 }
